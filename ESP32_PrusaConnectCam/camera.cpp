@@ -72,6 +72,7 @@ void Camera::Init() {
 #endif
 
   InitCameraModule();
+  ApplySensorSpecificDefaults();
   ApplyCameraCfg();
   GetCameraModel();
 }
@@ -148,6 +149,28 @@ void Camera::InitCameraModule() {
     log->AddEvent(LogLevel_Warning, F("Reset ESP32-cam!"));
     ESP.restart();
   } 
+}
+
+/**
+   @brief Apply sensor-model-specific defaults that are required for correct operation.
+          Runs once per sensor (tracked via EEPROM flag), so a later manual change via
+          the web UI survives subsequent reboots/reinits.
+   @param none
+   @return none
+*/
+void Camera::ApplySensorSpecificDefaults() {
+  sensor_t *s = esp_camera_sensor_get();
+  if (s == NULL) {
+    return;
+  }
+
+  if (OV3660_PID == s->id.PID && false == config->CheckOv3660DefaultsApplied()) {
+    log->AddEvent(LogLevel_Warning, F("OV3660 sensor detected. Applying required sensor defaults (vflip, brightness, saturation)"));
+    SetVFlip(true);
+    SetBrightness(1);
+    SetSaturation(-2);
+    config->SaveOv3660DefaultsAppliedFlag(CFG_OV3660_DEFAULTS_APPLIED);
+  }
 }
 
 /**
@@ -336,6 +359,7 @@ void Camera::ReinitCameraModule() {
   }
   delay(100);
   InitCameraModule();
+  ApplySensorSpecificDefaults();
   ApplyCameraCfg();
 }
 
@@ -359,6 +383,7 @@ void Camera::GetCameraModel() {
 
   CameraType = (camera_pid_t) sensor->id.PID;
   CameraName = info->name;
+  update_exif_camera_model(info->name);
   log->AddEvent(LogLevel_Info, F("Camera type: "), String(CameraType));
   log->AddEvent(LogLevel_Info, F("Camera name: "), String(CameraName));
   log->AddEvent(LogLevel_Info, F("Camera model: "), String(info->model));

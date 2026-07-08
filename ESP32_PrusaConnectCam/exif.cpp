@@ -28,6 +28,7 @@
 
 #include <time.h>
 #include <sys/time.h>
+#include <string.h>
 
 #include "exif.h"
 #include "exif_defines.h"
@@ -142,7 +143,7 @@ struct JpegExifHdr {
     struct {
       TiffRational XYResolution;
       char make[sizeof(CAMERA_MAKE)];
-      char model[sizeof(CAMERA_MODEL)];
+      char model[32]; // sized for any esp32-camera sensor name (OV3660, OV5640, GC2145, ...), not just CAMERA_MODEL's default
       char software[sizeof(CAMERA_SOFTWARE)];
       char datetime[20];
     } ifd0_data;
@@ -328,6 +329,12 @@ bool update_exif_from_cfg(const uint8_t c)
   exif_hdr.tiff_data.ifd0.entries[TAG_IFD0_ORIENTATION_IDX].value = IFD_SET_SHORT(c);
 
   return true;
+}
+
+void update_exif_camera_model(const char *model)
+{
+  strncpy(exif_hdr.tiff_data.ifd0_data.model, model, sizeof(exif_hdr.tiff_data.ifd0_data.model) - 1);
+  exif_hdr.tiff_data.ifd0_data.model[sizeof(exif_hdr.tiff_data.ifd0_data.model) - 1] = '\0';
 }
 
 #ifdef WITH_GNSS

@@ -85,6 +85,7 @@ private:
   Logs *log;                                ///< pointer to Logs object
 
   void InitCameraModule();
+  void ApplySensorSpecificDefaults();
 
 public:
   Camera(Configuration*, Logs*, int8_t);

@@ -76,6 +76,8 @@ public:
   void SaveTimeLapseFunctionStatus(bool);
   void SaveExternalTemperatureSensorEnable(bool);
   void SaveExternalTemperatureSensorUnit(uint8_t);
+  bool CheckOv3660DefaultsApplied();
+  void SaveOv3660DefaultsAppliedFlag(uint8_t);
 
   uint8_t LoadRefreshInterval();
   String LoadToken();

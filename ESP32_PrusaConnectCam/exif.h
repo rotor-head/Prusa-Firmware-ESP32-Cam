@@ -50,6 +50,13 @@
  */
 bool update_exif_from_cfg(const uint8_t);
 
+/**
+ * Update the EXIF "Camera model" field from the runtime-detected sensor
+ *
+ * @param model		Sensor name as reported by esp_camera_sensor_get_info()
+ */
+void update_exif_camera_model(const char *model);
+
 #ifdef WITH_GNSS
 /**
  * Update GPS data in EXIF header

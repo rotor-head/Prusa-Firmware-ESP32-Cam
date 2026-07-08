@@ -177,11 +177,34 @@ void Configuration::DefaultCfg() {
   SaveTimeLapseFunctionStatus(FACTORY_CFG_TIMELAPS_ENABLE);
   SaveExternalTemperatureSensorEnable(FACTORY_CFG_ENABLE_EXT_SENSOR);
   SaveExternalTemperatureSensorUnit(FACTORY_CFG_EXT_SENSOR_UNIT);
+  SaveOv3660DefaultsAppliedFlag(CFG_OV3660_DEFAULTS_NOT_APPLIED);
   Log->AddEvent(LogLevel_Warning, F("+++++++++++++++++++++++++++"));
 }
 
 /**
-   @info the function checks whether the configuration for connecting to WI-FI network  is saved 
+   @info Function for check if OV3660 sensor-specific defaults have already been applied
+   @param none
+   @return bool - true if already applied, false if not yet applied
+*/
+bool Configuration::CheckOv3660DefaultsApplied() {
+  uint8_t flag = EEPROM.read(EEPROM_ADDR_OV3660_DEFAULTS_APPLIED_START);
+  Log->AddEvent(LogLevel_Verbose, F("Read Ov3660DefaultsApplied FLAG: "), String(flag));
+
+  return (CFG_OV3660_DEFAULTS_APPLIED == flag);
+}
+
+/**
+   @info save flag about OV3660 sensor-specific defaults being applied
+   @param uint8_t - flag
+   @return none
+*/
+void Configuration::SaveOv3660DefaultsAppliedFlag(uint8_t i_data) {
+  Log->AddEvent(LogLevel_Verbose, F("Save Ov3660DefaultsApplied flag: "), String(i_data));
+  SaveUint8(EEPROM_ADDR_OV3660_DEFAULTS_APPLIED_START, i_data);
+}
+
+/**
+   @info the function checks whether the configuration for connecting to WI-FI network  is saved
    @param none
    @return bool - status
 */
